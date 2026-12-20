@@ -1,0 +1,29 @@
+<resources>
+    <string name="app_name">Aura</string>
+    <string name="aura_tagline">Personal AI Companion</string>
+    <string name="cd_aura_avatar">Aura companion avatar</string>
+    <string name="cd_header_backdrop">Cosmic aurora backdrop</string>
+    <string name="cd_toggle_tts">Toggle voice output</string>
+    <string name="cd_toggle_hands_free">Toggle hands-free voice mode</string>
+    <string name="cd_stop_speaking">Stop Aura speaking</string>
+    <string name="cd_open_reminders">Open reminders</string>
+    <string name="cd_open_settings">Open themes and settings</string>
+    <string name="cd_voice_input">Speak to Aura</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_delete_reminder">Dismiss reminder</string>
+    <string name="cd_snooze_reminder">Snooze reminder by 10 minutes</string>
+    <string name="cd_toggle_active_reminders">Toggle active reminders list</string>
+    <string name="cd_speak_message">Read message aloud</string>
+    <string name="active_reminders_title">Active Reminders</string>
+    <string name="manage_reminders_action">Manage</string>
+    <string name="input_placeholder">Message Aura or say \"Remind me in 10m…\"</string>
+    <string name="empty_reminders_tip">No reminders set. Try saying: \"Remind me in 10 minutes to stretch\" or \"Remind me at 18:30 to check emails\".</string>
+    <string name="reminder_channel_name">Aura Reminders</string>
+    <string name="reminder_channel_description">Scheduled reminder alerts from Aura</string>
+    <string name="daily_summary_title">Daily Summary</string>
+    <string name="cd_daily_summary">Show daily summary</string>
+    <string name="cd_refresh_daily_summary">Refresh daily summary</string>
+    <string name="cd_dismiss_daily_summary">Dismiss daily summary</string>
+    <string name="cd_speak_daily_summary">Read daily summary aloud</string>
+    <string name="daily_summary_loading">Aggregating today\'s chats &amp; reminders…</string>
+</resources>

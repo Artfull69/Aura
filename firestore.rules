@@ -1,0 +1,143 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global security helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidThemeOption(theme) {
+      return theme is string && theme in [
+        'COSMIC_OBSIDIAN',
+        'SUNSET_EMBER',
+        'AURORA_EMERALD',
+        'DAYLIGHT_PEARL'
+      ];
+    }
+
+    function isValidUserSettings(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 40 &&
+             isValidThemeOption(data.themeOption) &&
+             data.ttsEnabled is bool &&
+             data.speechRate is number && data.speechRate >= 0.6 && data.speechRate <= 1.6 &&
+             data.speechPitch is number && data.speechPitch >= 0.6 && data.speechPitch <= 1.5 &&
+             data.forceOfflineMode is bool;
+    }
+
+    function isValidChatMessage(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 8000 &&
+             data.fromAura is bool &&
+             data.errorFlag is bool &&
+             data.offlineFallback is bool;
+    }
+
+    function isValidReminder(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.task is string && data.task.size() >= 1 && data.task.size() <= 300 &&
+             data.dueAtMillis is int && data.dueAtMillis > 0;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'userName', 'themeOption', 'ttsEnabled',
+                         'speechRate', 'speechPitch', 'forceOfflineMode',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'userName', 'themeOption', 'ttsEnabled',
+                         'speechRate', 'speechPitch', 'forceOfflineMode',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidUserSettings(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserSettings(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'userName', 'themeOption', 'ttsEnabled',
+                         'speechRate', 'speechPitch', 'forceOfflineMode', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'text', 'fromAura', 'errorFlag', 'offlineFallback', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'text', 'fromAura', 'errorFlag', 'offlineFallback', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidChatMessage(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isOwner(userId) && isValidId(reminderId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(reminderId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'task', 'dueAtMillis', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'task', 'dueAtMillis', 'createdAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         isValidReminder(incoming());
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(reminderId);
+      }
+    }
+  }
+}
